@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+
 from growth_assistant.leads.routes import router as lead_router
 
 app = FastAPI(
@@ -12,6 +13,7 @@ app.include_router(
     prefix="/api/v1",
     tags=["Leads"],
 )
+
 
 @app.get("/")
 def root():

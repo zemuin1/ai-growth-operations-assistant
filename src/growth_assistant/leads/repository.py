@@ -1,13 +1,15 @@
+from uuid import UUID
+
 from .models import LeadResponse
 
 
 class InMemoryLeadRepository:
     def __init__(self) -> None:
-        self._leads: dict[str, LeadResponse] = {}
+        self._leads: dict[UUID, LeadResponse] = {}
 
     def save(self, lead: LeadResponse) -> LeadResponse:
         self._leads[lead.id] = lead
         return lead
 
-    def get(self, lead_id: str) -> LeadResponse | None:
+    def get(self, lead_id: UUID) -> LeadResponse | None:
         return self._leads.get(lead_id)
