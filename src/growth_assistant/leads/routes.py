@@ -1,12 +1,14 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
 
 from .models import LeadCreate, LeadResponse
 from .repository import InMemoryLeadRepository
+from .service import LeadService
 
 router = APIRouter()
 repository = InMemoryLeadRepository()
+service = LeadService(repository)
 
 
 @router.post(
@@ -15,16 +17,12 @@ repository = InMemoryLeadRepository()
     status_code=status.HTTP_201_CREATED,
 )
 def create_lead(lead: LeadCreate) -> LeadResponse:
-    new_lead = LeadResponse(
-        id=uuid4(),
-        **lead.model_dump(),
-    )
-    return repository.save(new_lead)
+    return service.create_lead(lead)
 
 
 @router.get("/leads/{lead_id}", response_model=LeadResponse)
 def get_lead(lead_id: UUID) -> LeadResponse:
-    lead = repository.get(lead_id)
+    lead = service.get_lead(lead_id)
 
     if lead is None:
         raise HTTPException(

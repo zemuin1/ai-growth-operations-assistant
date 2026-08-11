@@ -1,6 +1,13 @@
+from typing import Protocol
 from uuid import UUID
 
 from .models import LeadResponse
+
+
+class LeadRepository(Protocol):
+    def save(self, lead: LeadResponse) -> LeadResponse: ...
+
+    def get(self, lead_id: UUID) -> LeadResponse | None: ...
 
 
 class InMemoryLeadRepository:
