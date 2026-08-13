@@ -62,9 +62,7 @@ class OpenAILeadAnalyzer:
         client: OpenAIClient | None = None,
         model: str | None = None,
     ) -> None:
-        self._client: OpenAIClient = (
-            client if client is not None else cast(OpenAIClient, OpenAI())
-        )
+        self._client = client
         configured_model = model or os.getenv(
             OPENAI_LEAD_ANALYSIS_MODEL_ENV_VAR,
             DEFAULT_OPENAI_LEAD_ANALYSIS_MODEL,
@@ -81,7 +79,12 @@ class OpenAILeadAnalyzer:
         )
 
         try:
-            response = self._client.responses.parse(
+            client = self._client
+            if client is None:
+                client = cast(OpenAIClient, OpenAI())
+                self._client = client
+
+            response = client.responses.parse(
                 model=self._model,
                 input=[
                     {"role": "system", "content": SYSTEM_INSTRUCTIONS},
