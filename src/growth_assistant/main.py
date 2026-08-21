@@ -9,6 +9,12 @@ from growth_assistant.analysis.service import LeadAnalysisService
 from growth_assistant.leads.routes import create_lead_router
 from growth_assistant.leads.service import LeadService
 from growth_assistant.leads.sqlite_repository import SQLiteLeadRepository
+from growth_assistant.outreach_drafts.generator import OutreachDraftsGenerator
+from growth_assistant.outreach_drafts.openai_generator import (
+    OpenAIOutreachDraftsGenerator,
+)
+from growth_assistant.outreach_drafts.routes import create_outreach_drafts_router
+from growth_assistant.outreach_drafts.service import OutreachDraftsService
 from growth_assistant.relationship_brief.generator import RelationshipBriefGenerator
 from growth_assistant.relationship_brief.openai_generator import (
     OpenAIRelationshipBriefGenerator,
@@ -25,6 +31,7 @@ def create_app(
     database_path: str | Path = DEFAULT_DATABASE_PATH,
     analyzer: LeadAnalyzer | None = None,
     relationship_brief_generator: RelationshipBriefGenerator | None = None,
+    outreach_drafts_generator: OutreachDraftsGenerator | None = None,
 ) -> FastAPI:
     app = FastAPI(
         title="AI Growth Operations Assistant",
@@ -44,6 +51,12 @@ def create_app(
         if relationship_brief_generator is not None
         else OpenAIRelationshipBriefGenerator(),
     )
+    outreach_drafts_service = OutreachDraftsService(
+        repository,
+        outreach_drafts_generator
+        if outreach_drafts_generator is not None
+        else OpenAIOutreachDraftsGenerator(),
+    )
     app.include_router(
         create_lead_router(lead_service),
         prefix="/api/v1",
@@ -56,6 +69,11 @@ def create_app(
     )
     app.include_router(
         create_relationship_brief_router(relationship_brief_service),
+        prefix="/api/v1",
+        tags=["Leads"],
+    )
+    app.include_router(
+        create_outreach_drafts_router(outreach_drafts_service),
         prefix="/api/v1",
         tags=["Leads"],
     )
