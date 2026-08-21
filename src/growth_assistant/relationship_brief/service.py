@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from growth_assistant.leads.models import LeadResponse
 from growth_assistant.leads.repository import LeadRepository
 
 from .generator import RelationshipBriefGenerator
@@ -26,4 +27,7 @@ class RelationshipBriefService:
         if lead is None:
             raise RelationshipBriefLeadNotFoundError(lead_id)
 
+        return self.generate(lead)
+
+    def generate(self, lead: LeadResponse) -> RelationshipBrief:
         return self._generator.generate(RelationshipBriefRequest(lead=lead))

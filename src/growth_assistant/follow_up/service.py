@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from growth_assistant.leads.models import LeadResponse
 from growth_assistant.leads.repository import LeadRepository
 
 from .generator import FollowUpPlanGenerator
@@ -26,4 +27,7 @@ class FollowUpPlanService:
         if lead is None:
             raise FollowUpPlanLeadNotFoundError(lead_id)
 
+        return self.generate(lead)
+
+    def generate(self, lead: LeadResponse) -> FollowUpPlan:
         return self._generator.generate(FollowUpPlanRequest(lead=lead))

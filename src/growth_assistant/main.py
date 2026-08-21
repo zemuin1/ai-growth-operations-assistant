@@ -19,6 +19,12 @@ from growth_assistant.outreach_drafts.openai_generator import (
 )
 from growth_assistant.outreach_drafts.routes import create_outreach_drafts_router
 from growth_assistant.outreach_drafts.service import OutreachDraftsService
+from growth_assistant.processing_package.routes import (
+    create_processing_package_router,
+)
+from growth_assistant.processing_package.service import (
+    LeadProcessingPackageService,
+)
 from growth_assistant.relationship_brief.generator import RelationshipBriefGenerator
 from growth_assistant.relationship_brief.openai_generator import (
     OpenAIRelationshipBriefGenerator,
@@ -68,6 +74,13 @@ def create_app(
         if follow_up_plan_generator is not None
         else OpenAIFollowUpPlanGenerator(),
     )
+    processing_package_service = LeadProcessingPackageService(
+        lead_service,
+        analysis_service,
+        relationship_brief_service,
+        outreach_drafts_service,
+        follow_up_plan_service,
+    )
     app.include_router(
         create_lead_router(lead_service),
         prefix="/api/v1",
@@ -90,6 +103,11 @@ def create_app(
     )
     app.include_router(
         create_follow_up_plan_router(follow_up_plan_service),
+        prefix="/api/v1",
+        tags=["Leads"],
+    )
+    app.include_router(
+        create_processing_package_router(processing_package_service),
         prefix="/api/v1",
         tags=["Leads"],
     )

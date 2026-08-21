@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from growth_assistant.leads.models import LeadResponse
 from growth_assistant.leads.repository import LeadRepository
 
 from .generator import OutreachDraftsGenerator
@@ -26,4 +27,7 @@ class OutreachDraftsService:
         if lead is None:
             raise OutreachDraftsLeadNotFoundError(lead_id)
 
+        return self.generate(lead)
+
+    def generate(self, lead: LeadResponse) -> OutreachDrafts:
         return self._generator.generate(OutreachDraftsRequest(lead=lead))

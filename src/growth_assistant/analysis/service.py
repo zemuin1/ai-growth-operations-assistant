@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from growth_assistant.leads.models import LeadResponse
 from growth_assistant.leads.repository import LeadRepository
 
 from .analyzer import LeadAnalyzer
@@ -26,4 +27,7 @@ class LeadAnalysisService:
         if lead is None:
             raise LeadNotFoundError(lead_id)
 
+        return self.analyze(lead)
+
+    def analyze(self, lead: LeadResponse) -> LeadAnalysis:
         return self._analyzer.analyze(LeadAnalysisRequest(lead=lead))
