@@ -33,6 +33,9 @@ from growth_assistant.relationship_brief.routes import (
     create_relationship_brief_router,
 )
 from growth_assistant.relationship_brief.service import RelationshipBriefService
+from growth_assistant.reviews.routes import create_review_router
+from growth_assistant.reviews.service import ReviewService
+from growth_assistant.reviews.sqlite_repository import SQLiteReviewRepository
 
 DEFAULT_DATABASE_PATH = Path("data/growth_assistant.db")
 
@@ -81,6 +84,8 @@ def create_app(
         outreach_drafts_service,
         follow_up_plan_service,
     )
+    review_repository = SQLiteReviewRepository(database_path)
+    review_service = ReviewService(review_repository, processing_package_service)
     app.include_router(
         create_lead_router(lead_service),
         prefix="/api/v1",
@@ -110,6 +115,11 @@ def create_app(
         create_processing_package_router(processing_package_service),
         prefix="/api/v1",
         tags=["Leads"],
+    )
+    app.include_router(
+        create_review_router(review_service),
+        prefix="/api/v1",
+        tags=["Reviews"],
     )
 
     @app.get("/")
