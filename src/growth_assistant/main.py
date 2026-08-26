@@ -6,6 +6,11 @@ from growth_assistant.analysis.analyzer import LeadAnalyzer
 from growth_assistant.analysis.openai_analyzer import OpenAILeadAnalyzer
 from growth_assistant.analysis.routes import create_analysis_router
 from growth_assistant.analysis.service import LeadAnalysisService
+from growth_assistant.exports.exporter import CRMExporter
+from growth_assistant.exports.mock_crm_exporter import MockCRMExporter
+from growth_assistant.exports.routes import create_export_router
+from growth_assistant.exports.service import ExportService
+from growth_assistant.exports.sqlite_repository import SQLiteExportRepository
 from growth_assistant.follow_up.generator import FollowUpPlanGenerator
 from growth_assistant.follow_up.openai_generator import OpenAIFollowUpPlanGenerator
 from growth_assistant.follow_up.routes import create_follow_up_plan_router
@@ -38,6 +43,7 @@ from growth_assistant.reviews.service import ReviewService
 from growth_assistant.reviews.sqlite_repository import SQLiteReviewRepository
 
 DEFAULT_DATABASE_PATH = Path("data/growth_assistant.db")
+DEFAULT_EXPORT_DIRECTORY = Path("data/exports")
 
 
 def create_app(
@@ -46,6 +52,8 @@ def create_app(
     relationship_brief_generator: RelationshipBriefGenerator | None = None,
     outreach_drafts_generator: OutreachDraftsGenerator | None = None,
     follow_up_plan_generator: FollowUpPlanGenerator | None = None,
+    export_directory: str | Path = DEFAULT_EXPORT_DIRECTORY,
+    crm_exporter: CRMExporter | None = None,
 ) -> FastAPI:
     app = FastAPI(
         title="AI Growth Operations Assistant",
@@ -86,6 +94,12 @@ def create_app(
     )
     review_repository = SQLiteReviewRepository(database_path)
     review_service = ReviewService(review_repository, processing_package_service)
+    export_repository = SQLiteExportRepository(database_path)
+    export_service = ExportService(
+        review_repository,
+        export_repository,
+        crm_exporter if crm_exporter is not None else MockCRMExporter(export_directory),
+    )
     app.include_router(
         create_lead_router(lead_service),
         prefix="/api/v1",
@@ -120,6 +134,11 @@ def create_app(
         create_review_router(review_service),
         prefix="/api/v1",
         tags=["Reviews"],
+    )
+    app.include_router(
+        create_export_router(export_service),
+        prefix="/api/v1",
+        tags=["Exports"],
     )
 
     @app.get("/")
