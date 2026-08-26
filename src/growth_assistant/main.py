@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -18,6 +19,13 @@ from growth_assistant.follow_up.service import FollowUpPlanService
 from growth_assistant.leads.routes import create_lead_router
 from growth_assistant.leads.service import LeadService
 from growth_assistant.leads.sqlite_repository import SQLiteLeadRepository
+from growth_assistant.notifications.local_email_notifier import LocalEmailNotifier
+from growth_assistant.notifications.notifier import AgentNotifier
+from growth_assistant.notifications.routes import create_notification_router
+from growth_assistant.notifications.service import NotificationService
+from growth_assistant.notifications.sqlite_repository import (
+    SQLiteNotificationRepository,
+)
 from growth_assistant.outreach_drafts.generator import OutreachDraftsGenerator
 from growth_assistant.outreach_drafts.openai_generator import (
     OpenAIOutreachDraftsGenerator,
@@ -44,6 +52,7 @@ from growth_assistant.reviews.sqlite_repository import SQLiteReviewRepository
 
 DEFAULT_DATABASE_PATH = Path("data/growth_assistant.db")
 DEFAULT_EXPORT_DIRECTORY = Path("data/exports")
+DEFAULT_NOTIFICATION_DIRECTORY = Path("data/notifications")
 
 
 def create_app(
@@ -54,6 +63,9 @@ def create_app(
     follow_up_plan_generator: FollowUpPlanGenerator | None = None,
     export_directory: str | Path = DEFAULT_EXPORT_DIRECTORY,
     crm_exporter: CRMExporter | None = None,
+    agent_notification_recipient: str | None = None,
+    notification_directory: str | Path = DEFAULT_NOTIFICATION_DIRECTORY,
+    notifier: AgentNotifier | None = None,
 ) -> FastAPI:
     app = FastAPI(
         title="AI Growth Operations Assistant",
@@ -100,6 +112,17 @@ def create_app(
         export_repository,
         crm_exporter if crm_exporter is not None else MockCRMExporter(export_directory),
     )
+    notification_repository = SQLiteNotificationRepository(database_path)
+    notification_service = NotificationService(
+        export_repository,
+        notification_repository,
+        notifier
+        if notifier is not None
+        else LocalEmailNotifier(notification_directory),
+        agent_notification_recipient
+        if agent_notification_recipient is not None
+        else os.getenv("AGENT_NOTIFICATION_RECIPIENT"),
+    )
     app.include_router(
         create_lead_router(lead_service),
         prefix="/api/v1",
@@ -139,6 +162,11 @@ def create_app(
         create_export_router(export_service),
         prefix="/api/v1",
         tags=["Exports"],
+    )
+    app.include_router(
+        create_notification_router(notification_service),
+        prefix="/api/v1",
+        tags=["Notifications"],
     )
 
     @app.get("/")
