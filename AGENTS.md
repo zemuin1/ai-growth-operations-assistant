@@ -52,5 +52,5 @@ python -m pytest
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy src tests
-uvicorn growth_assistant.main:app --reload
+uvicorn growth_assistant.main:app --reload --env-file .env
 ```
