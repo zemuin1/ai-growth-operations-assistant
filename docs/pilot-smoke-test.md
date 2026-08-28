@@ -70,10 +70,17 @@ python scripts/pilot_smoke_test.py verify \
 ```
 
 Pass `--base-url URL` before the phase name to use an address other than
-`http://127.0.0.1:8000`. Only `create-review` invokes AI generation. The `continue`
-phase edits, approves, exports, and creates the agent-facing notification; `verify` is
-strictly read-only. The full manual workflow below remains the authoritative
-troubleshooting procedure.
+`http://127.0.0.1:8000`. Each HTTP request has a 120-second timeout by default. Pass
+`--timeout-seconds NUMBER` before the phase name to override it, for example:
+
+```bash
+python scripts/pilot_smoke_test.py --timeout-seconds 180 create-review
+```
+
+The timeout must be a positive number. Only `create-review` invokes AI generation.
+The `continue` phase edits, approves, exports, and creates the agent-facing
+notification; `verify` is strictly read-only. The full manual workflow below remains
+the authoritative troubleshooting procedure.
 
 ## D. Full manual workflow
 

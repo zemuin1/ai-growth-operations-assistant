@@ -251,9 +251,43 @@ class FakeResponse:
         return self._body
 
 
+def test_parser_uses_default_timeout() -> None:
+    args = pilot_smoke_test.build_parser().parse_args(["create-review"])
+
+    assert args.timeout_seconds == 120
+
+
+def test_parser_accepts_custom_timeout() -> None:
+    args = pilot_smoke_test.build_parser().parse_args(
+        ["--timeout-seconds", "45.5", "create-review"]
+    )
+
+    assert args.timeout_seconds == 45.5
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "not-a-number", "nan", "inf"])
+def test_parser_rejects_invalid_timeout(value: str) -> None:
+    with pytest.raises(SystemExit):
+        pilot_smoke_test.build_parser().parse_args(
+            ["--timeout-seconds", value, "create-review"]
+        )
+
+
+def test_http_client_passes_configured_timeout_to_opener() -> None:
+    def opener(request: Request, timeout: float) -> FakeResponse:
+        assert timeout == 75.5
+        return FakeResponse(200)
+
+    client = pilot_smoke_test.HttpClient(
+        "http://example.test", timeout_seconds=75.5, opener=opener
+    )
+
+    assert client.request("GET", "/", expected_status=200) == {}
+
+
 def test_http_client_reports_unexpected_status_without_dumping_body() -> None:
-    def opener(request: Request, timeout: int) -> FakeResponse:
-        assert timeout == 30
+    def opener(request: Request, timeout: float) -> FakeResponse:
+        assert timeout == 120
         return FakeResponse(500, b'{"secret":"must not appear"}')
 
     client = pilot_smoke_test.HttpClient("http://example.test", opener=opener)

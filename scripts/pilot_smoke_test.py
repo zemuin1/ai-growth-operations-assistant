@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import math
 import sys
 from collections.abc import Callable, Mapping
 from typing import Any, Protocol
@@ -13,6 +14,7 @@ from urllib.request import Request, urlopen
 from uuid import UUID
 
 DEFAULT_BASE_URL = "http://127.0.0.1:8000"
+DEFAULT_TIMEOUT_SECONDS = 120.0
 EDITED_NEXT_BEST_ACTION = "Call Jordan to schedule a townhouse tour within two weeks."
 EDITED_REVIEWER_NOTES = "Manual review complete; townhouse tour action confirmed."
 SAMPLE_LEAD = {
@@ -49,9 +51,11 @@ class HttpClient:
     def __init__(
         self,
         base_url: str,
+        timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
         opener: Callable[..., Any] = urlopen,
     ) -> None:
         self.base_url = base_url.rstrip("/")
+        self.timeout_seconds = timeout_seconds
         self._opener = opener
 
     def request(
@@ -75,7 +79,7 @@ class HttpClient:
             method=method,
         )
         try:
-            with self._opener(request, timeout=30) as response:
+            with self._opener(request, timeout=self.timeout_seconds) as response:
                 status = response.status
                 raw_body = response.read()
         except HTTPError as error:
@@ -273,9 +277,25 @@ def uuid_argument(value: str) -> str:
         raise argparse.ArgumentTypeError("must be a valid UUID") from error
 
 
+def positive_number_argument(value: str) -> float:
+    try:
+        number = float(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("must be a positive number") from error
+    if not math.isfinite(number) or number <= 0:
+        raise argparse.ArgumentTypeError("must be a positive number")
+    return number
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
+    parser.add_argument(
+        "--timeout-seconds",
+        default=DEFAULT_TIMEOUT_SECONDS,
+        type=positive_number_argument,
+        help=f"HTTP request timeout in seconds (default: {DEFAULT_TIMEOUT_SECONDS:g})",
+    )
     subparsers = parser.add_subparsers(dest="phase", required=True)
     subparsers.add_parser("create-review")
 
@@ -291,7 +311,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    client = HttpClient(args.base_url)
+    client = HttpClient(args.base_url, timeout_seconds=args.timeout_seconds)
     try:
         if args.phase == "create-review":
             identifiers = create_review_phase(client)
