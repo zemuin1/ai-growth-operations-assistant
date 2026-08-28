@@ -53,6 +53,28 @@ Use:
 The examples below use `curl` and `jq`. Preserve each returned identifier in your
 notes or shell variables without modifying the response data.
 
+### Optional HTTP helper
+
+The HTTP-only helper runs the same workflow in phases while the application is
+running. It uses only the public API and does not read the database or local artifacts:
+
+```bash
+python scripts/pilot_smoke_test.py create-review
+
+python scripts/pilot_smoke_test.py continue --review-id '<review_id>'
+
+python scripts/pilot_smoke_test.py verify \
+  --review-id '<review_id>' \
+  --export-id '<export_id>' \
+  --notification-id '<notification_id>'
+```
+
+Pass `--base-url URL` before the phase name to use an address other than
+`http://127.0.0.1:8000`. Only `create-review` invokes AI generation. The `continue`
+phase edits, approves, exports, and creates the agent-facing notification; `verify` is
+strictly read-only. The full manual workflow below remains the authoritative
+troubleshooting procedure.
+
 ## D. Full manual workflow
 
 ### 1. Check application health
