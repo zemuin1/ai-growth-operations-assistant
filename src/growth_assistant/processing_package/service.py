@@ -1,3 +1,4 @@
+import logging
 from uuid import UUID
 
 from growth_assistant.analysis.analyzer import LeadAnalysisError
@@ -13,6 +14,8 @@ from growth_assistant.relationship_brief.generator import (
 from growth_assistant.relationship_brief.service import RelationshipBriefService
 
 from .models import LeadProcessingPackage
+
+logger = logging.getLogger(__name__)
 
 
 class ProcessingPackageLeadNotFoundError(Exception):
@@ -56,6 +59,7 @@ class LeadProcessingPackageService:
             OutreachDraftsGenerationError,
             FollowUpPlanGenerationError,
         ) as error:
+            logger.exception("Lead processing package generation failed")
             raise ProcessingPackageGenerationError from error
 
         return LeadProcessingPackage(

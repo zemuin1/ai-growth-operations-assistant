@@ -1,4 +1,5 @@
 import copy
+import logging
 import sqlite3
 from pathlib import Path
 from uuid import uuid4
@@ -259,12 +260,19 @@ def test_api_rejects_invalid_edit_payload(tmp_path: Path) -> None:
 
 def test_api_generation_failure_is_sanitized_and_not_persisted(
     tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     provider_details = "provider failure containing secret-key and request payload"
     analyzer = FakeAnalyzer(LeadAnalysisError(provider_details))
     database_path = tmp_path / "reviews.db"
 
-    with app_client(database_path, analyzer) as client:
+    with (
+        caplog.at_level(
+            logging.ERROR,
+            logger="growth_assistant.processing_package.service",
+        ),
+        app_client(database_path, analyzer) as client,
+    ):
         lead_response = client.post("/api/v1/leads", json=lead_payload())
         response = client.post(
             f"/api/v1/leads/{lead_response.json()['id']}/processing-package-reviews"
@@ -275,6 +283,8 @@ def test_api_generation_failure_is_sanitized_and_not_persisted(
         "detail": "Lead processing package is temporarily unavailable"
     }
     assert provider_details not in response.text
+    assert "Lead processing package generation failed" in caplog.text
+    assert provider_details in caplog.text
 
     SQLiteReviewRepository(database_path).get(uuid4())
     with sqlite3.connect(database_path) as connection:

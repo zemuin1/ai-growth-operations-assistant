@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from growth_assistant.analysis.analyzer import LeadAnalyzer
 from growth_assistant.analysis.openai_analyzer import OpenAILeadAnalyzer
@@ -49,6 +50,7 @@ from growth_assistant.relationship_brief.service import RelationshipBriefService
 from growth_assistant.reviews.routes import create_review_router
 from growth_assistant.reviews.service import ReviewService
 from growth_assistant.reviews.sqlite_repository import SQLiteReviewRepository
+from growth_assistant.ui.routes import UI_DIRECTORY, create_ui_router
 
 DEFAULT_DATABASE_PATH = Path("data/growth_assistant.db")
 DEFAULT_EXPORT_DIRECTORY = Path("data/exports")
@@ -168,6 +170,12 @@ def create_app(
         prefix="/api/v1",
         tags=["Notifications"],
     )
+    app.mount(
+        "/review-ui-assets",
+        StaticFiles(directory=UI_DIRECTORY),
+        name="review-ui-assets",
+    )
+    app.include_router(create_ui_router())
 
     @app.get("/")
     def root() -> dict[str, str]:

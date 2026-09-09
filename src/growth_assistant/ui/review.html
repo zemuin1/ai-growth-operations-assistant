@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lead Processing Package Review</title>
+    <link rel="stylesheet" href="/review-ui-assets/review.css">
+    <script src="/review-ui-assets/review.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">AI Growth Operations Assistant</p>
+          <h1>Lead Processing Package Review</h1>
+          <p class="subtitle">Review and edit draft recommendations before making a final decision.</p>
+        </div>
+        <span id="status-badge" class="status-badge">Loading</span>
+      </header>
+
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <div id="loading" class="loading">Loading review…</div>
+
+      <form id="review-form" hidden>
+        <section class="card" aria-labelledby="lead-heading">
+          <h2 id="lead-heading">Lead Information</h2>
+          <div class="field-grid">
+            <label>First name<input name="lead.first_name" required></label>
+            <label>Last name<input name="lead.last_name" required></label>
+            <label>Email<input name="lead.email" type="email"></label>
+            <label>Phone<input name="lead.phone" type="tel"></label>
+            <label class="full-width">Source<input name="lead.source"></label>
+            <label class="full-width">Notes<textarea name="lead.notes" rows="4" required></textarea></label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="analysis-heading">
+          <h2 id="analysis-heading">Lead Analysis</h2>
+          <div class="field-grid">
+            <label>Category
+              <select name="analysis.category">
+                <option>Buyer</option><option>Seller</option><option>Investor</option>
+                <option>Passive Investor</option><option>Realtor / Agent</option>
+                <option>Lender</option><option>Contractor / Vendor</option>
+                <option>Professional Service Provider</option><option>Other</option>
+              </select>
+            </label>
+            <label>Confidence<input name="analysis.confidence" type="number" min="0" max="1" step="0.01" required></label>
+            <label>Priority
+              <select name="analysis.priority"><option>High</option><option>Medium</option><option>Low</option></select>
+            </label>
+            <label class="full-width">Reasoning<textarea name="analysis.reasoning" rows="4" required></textarea></label>
+            <label class="full-width">Recommended action<textarea name="analysis.recommended_action" rows="3" required></textarea></label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="brief-heading">
+          <h2 id="brief-heading">Relationship Brief</h2>
+          <div class="field-grid">
+            <label class="full-width">Summary<textarea name="relationship_brief.summary" rows="4" required></textarea></label>
+            <label>Known facts <span class="hint">One per line</span><textarea name="relationship_brief.known_facts" rows="6"></textarea></label>
+            <label>Missing information <span class="hint">One per line</span><textarea name="relationship_brief.missing_information" rows="6"></textarea></label>
+            <label class="full-width">Tags <span class="hint">One per line</span><textarea name="relationship_brief.tags" rows="4"></textarea></label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="outreach-heading">
+          <h2 id="outreach-heading">Outreach Drafts</h2>
+          <p class="section-note">Drafts only — no messages are sent from this page.</p>
+          <div class="field-grid">
+            <label class="full-width">Email subject<input name="outreach_drafts.email_subject" maxlength="120" required></label>
+            <label class="full-width">Email body<textarea name="outreach_drafts.email_body" rows="8" maxlength="1500" required></textarea></label>
+            <label class="full-width">SMS body<textarea name="outreach_drafts.sms_body" rows="4" maxlength="320" required></textarea></label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="follow-up-heading">
+          <h2 id="follow-up-heading">Follow-Up Plan</h2>
+          <div class="field-grid">
+            <label class="full-width">Next best action<textarea name="follow_up_plan.next_best_action" rows="3" required></textarea></label>
+            <label>Recommended timing<textarea name="follow_up_plan.recommended_timing" rows="3" required></textarea></label>
+            <label>Rationale<textarea name="follow_up_plan.rationale" rows="3" required></textarea></label>
+            <label class="full-width">Follow-up steps <span class="hint">One per line</span><textarea name="follow_up_plan.follow_up_steps" rows="6" required></textarea></label>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="review-heading">
+          <h2 id="review-heading">Review Information</h2>
+          <dl class="review-metadata">
+            <div><dt>Review status</dt><dd id="review-status"></dd></div>
+            <div><dt>Created</dt><dd id="created-at"></dd></div>
+            <div><dt>Updated</dt><dd id="updated-at"></dd></div>
+          </dl>
+          <label>Reviewer notes<textarea name="reviewer_notes" rows="5"></textarea></label>
+        </section>
+
+        <div id="actions" class="actions">
+          <button id="save-button" type="submit" class="secondary">Save Changes</button>
+          <button id="reject-button" type="button" class="danger">Reject</button>
+          <button id="approve-button" type="button" class="primary">Approve</button>
+        </div>
+        <p id="finalized-message" class="finalized-message" hidden></p>
+      </form>
+    </main>
+  </body>
+</html>
