@@ -37,6 +37,7 @@ input:disabled, select:disabled, textarea:disabled { background: #f2f4f7; color:
 dt { color: #667085; font-size: .78rem; margin-bottom: 4px; }
 dd { font-weight: 600; margin: 0; overflow-wrap: anywhere; }
 .actions { align-items: center; display: flex; justify-content: flex-end; gap: 12px; position: sticky; bottom: 0; background: rgb(244 246 248 / 95%); padding: 16px 0; }
+.actions[hidden] { display: none; }
 button { border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: .92rem; font-weight: 700; padding: 11px 18px; }
 button:disabled { cursor: wait; opacity: .55; }
 .primary { background: #175cd3; color: white; }

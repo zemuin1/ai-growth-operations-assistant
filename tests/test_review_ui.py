@@ -39,6 +39,12 @@ def test_review_ui_assets_are_served(tmp_path: Path) -> None:
     assert "processing-package-reviews" in javascript_response.text
     assert 'method: "PATCH"' in javascript_response.text
     assert 'method: "POST"' in javascript_response.text
+    assert (
+        'document.querySelector("#actions").hidden = !pending;'
+        in javascript_response.text
+    )
+    assert "render(review);" in javascript_response.text
+    assert ".actions[hidden] { display: none; }" in css_response.text
 
 
 def test_review_ui_route_rejects_malformed_review_id(tmp_path: Path) -> None:
